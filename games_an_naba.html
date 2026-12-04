@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="id" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Games An-Naba</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f7f5;
+      --card: #ffffff;
+      --primary: #0f6b4f;
+      --primary-dark: #0a4c38;
+      --primary-light: #e6f3ee;
+      --text: #1b2622;
+      --muted: #5c6e67;
+      --border: #dce5e0;
+      --success-bg: #dcfce7;
+      --success-border: #16a34a;
+      --success-text: #14532d;
+      --error-bg: #fee2e2;
+      --error-border: #dc2626;
+      --error-text: #7f1d1d;
+      --warn-bg: #fef3c7;
+      --warn-border: #d97706;
+      --warn-text: #78350f;
+      --shadow: 0 10px 25px -5px rgba(15, 107, 79, 0.08), 0 4px 10px -2px rgba(0, 0, 0, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 16px 10px 0;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    header h1 {
+      font-size: 1.7rem;
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.94rem;
+      margin-top: 2px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .status-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .status-pill {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.88rem;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 14px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-stop {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+    }
+
+    .btn-stop:hover {
+      background: #fde68a;
+    }
+
+    .btn-save {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-save:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-reset {
+      background: #fff;
+      color: var(--error-text);
+      border: 1px solid #fca5a5;
+    }
+
+    .btn-reset:hover {
+      background: var(--error-bg);
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .options-card {
+      padding: 14px;
+      margin-bottom: 0;
+    }
+
+    .basmalah-box {
+      text-align: center;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .arabic-basmalah {
+      font-family: 'Amiri', serif;
+      font-size: 2rem;
+      color: var(--primary-dark);
+      direction: rtl;
+      line-height: 1.85;
+    }
+
+    .completed-verses {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .completed-verses:empty {
+      display: none;
+    }
+
+    .completed-verse-item {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+    }
+
+    .completed-verse-num {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--success-text);
+      background: var(--success-bg);
+      padding: 2px 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .completed-verse-text {
+      font-family: 'Amiri', serif;
+      font-size: 1.55rem;
+      color: var(--success-text);
+      direction: rtl;
+      text-align: right;
+      line-height: 1.8;
+      flex: 1;
+    }
+
+    .active-verse-box {
+      padding-top: 2px;
+    }
+
+    .verse-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .verse-slots {
+      display: flex;
+      flex-wrap: wrap;
+      flex-direction: row-reverse;
+      gap: 8px;
+      min-height: 64px;
+      padding: 12px;
+      background: #f9fbfa;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    .word-slot {
+      min-width: 88px;
+      height: 46px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 2px dashed #b7c9c1;
+      background: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Amiri', serif;
+      font-size: 1.45rem;
+      color: transparent;
+      user-select: none;
+      transition: all 0.25s ease;
+    }
+
+    .word-slot.active-slot {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      box-shadow: 0 0 0 3px rgba(15, 107, 79, 0.14);
+    }
+
+    .word-slot.filled {
+      border: 2px solid var(--success-border);
+      background: var(--success-bg);
+      color: var(--success-text);
+      font-weight: 700;
+      animation: popIn 0.28s ease;
+    }
+
+    @keyframes popIn {
+      0% {
+        transform: translateY(14px) scale(0.92);
+        opacity: 0.4;
+      }
+      100% {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+      }
+    }
+
+    .feedback-msg {
+      margin-top: 10px;
+      min-height: 32px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .feedback-msg.error {
+      background: var(--error-bg);
+      color: var(--error-text);
+      border: 1px solid #fca5a5;
+    }
+
+    .feedback-msg.success {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid #86efac;
+    }
+
+    .feedback-msg.info {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border: 1px solid #a7f3d0;
+    }
+
+    .options-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      direction: rtl;
+      width: 100%;
+    }
+
+    .option-btn {
+      width: 100%;
+      font-family: 'Amiri', serif;
+      font-size: 1.55rem;
+      line-height: 1.5;
+      padding: 10px 8px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 2px solid var(--border);
+      color: var(--text);
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      transform: translateY(-1px);
+    }
+
+    .option-btn.wrong {
+      background: var(--error-bg);
+      border-color: var(--error-border);
+      color: var(--error-text);
+    }
+
+    .option-btn.correct {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
+      font-weight: 700;
+    }
+
+    .option-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.85;
+    }
+
+    /* Optimasi posisi landscape di HP */
+    @media (max-height: 540px) and (orientation: landscape) {
+      body {
+        padding: 8px 10px 0;
+        line-height: 1.35;
+      }
+
+      header {
+        display: flex;
+        align-items: baseline;
+        justify-content: center;
+        gap: 10px;
+        margin-bottom: 8px;
+      }
+
+      header h1 {
+        font-size: 1.25rem;
+      }
+
+      header p {
+        font-size: 0.82rem;
+      }
+
+      .toolbar {
+        padding: 6px 10px;
+        margin-bottom: 8px;
+        gap: 6px;
+        border-radius: 10px;
+      }
+
+      .status-group {
+        gap: 6px;
+        font-size: 0.78rem;
+      }
+
+      button {
+        font-size: 0.78rem;
+        padding: 5px 10px;
+        border-radius: 8px;
+      }
+
+      .card {
+        padding: 10px 12px;
+        margin-bottom: 8px;
+        border-radius: 12px;
+      }
+
+      .options-card {
+        padding: 8px 10px;
+        margin-bottom: 0;
+      }
+
+      .basmalah-box {
+        padding-bottom: 6px;
+        margin-bottom: 8px;
+      }
+
+      .arabic-basmalah {
+        font-size: 1.45rem;
+        line-height: 1.5;
+      }
+
+      .completed-verses {
+        max-height: 92px;
+        overflow-y: auto;
+        gap: 5px;
+        margin-bottom: 8px;
+      }
+
+      .completed-verse-item {
+        padding: 5px 10px;
+        border-radius: 8px;
+      }
+
+      .completed-verse-text {
+        font-size: 1.2rem;
+        line-height: 1.45;
+      }
+
+      .verse-header {
+        margin-bottom: 6px;
+        font-size: 0.78rem;
+      }
+
+      .verse-slots {
+        min-height: 46px;
+        padding: 8px;
+        gap: 6px;
+        border-radius: 10px;
+      }
+
+      .word-slot {
+        min-width: 72px;
+        height: 34px;
+        font-size: 1.15rem;
+      }
+
+      .feedback-msg {
+        margin-top: 6px;
+        min-height: 26px;
+        padding: 4px 10px;
+        font-size: 0.8rem;
+      }
+
+      .options-title {
+        font-size: 0.8rem;
+        margin-bottom: 6px;
+      }
+
+      .options-grid {
+        gap: 6px;
+      }
+
+      .option-btn {
+        font-size: 1.25rem;
+        line-height: 1.35;
+        padding: 6px 8px;
+        border-radius: 9px;
+      }
+    }
+
+    .eval-panel {
+      background: #fffbeb;
+      border: 1.5px solid var(--warn-border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-top: 14px;
+    }
+
+    .eval-panel h2 {
+      font-size: 1.15rem;
+      color: var(--warn-text);
+      margin-bottom: 10px;
+    }
+
+    .formula-box {
+      background: #ffffff;
+      border: 1px solid #fcd34d;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.95rem;
+      margin: 10px 0 14px;
+    }
+
+    .score-highlight {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      background: var(--primary-dark);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.25s ease;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Games An-Naba</h1>
+      <p>Pilih potongan ayat yang tepat</p>
+    </header>
+
+    <div class="toolbar">
+      <div class="status-group">
+        <span class="status-pill" id="progressPill">Ayat 1 / 40 • Kata 1</span>
+        <span id="scorePill">Benar: 0 | Selesai: 0</span>
+      </div>
+      <div class="btn-group">
+        <button type="button" class="btn-stop" id="stopEvalBtn">Hentikan dan Nilai</button>
+        <button type="button" class="btn-save" id="saveBtn">Simpan</button>
+        <button type="button" class="btn-reset" id="resetBtn">Reset</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="basmalah-box">
+        <div class="arabic-basmalah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+      </div>
+
+      <div class="completed-verses" id="completedVerses" aria-live="polite"></div>
+
+      <div class="active-verse-box" id="activeVerseBox">
+        <div class="verse-header">
+          <span id="verseLabel">Ayat ke-1</span>
+          <span id="wordCounterLabel">Potongan ke-1</span>
+        </div>
+
+        <div class="verse-slots" id="verseSlots" aria-live="polite"></div>
+      </div>
+
+      <div class="feedback-msg info" id="feedbackMsg" role="status" aria-live="polite">
+        Silakan pilih potongan ayat yang benar di bawah ini.
+      </div>
+    </div>
+
+    <div class="card options-card" id="optionsCard">
+      <div class="options-title">Pilih potongan ayat yang benar:</div>
+      <div class="options-grid" id="optionsGrid"></div>
+    </div>
+
+    <div class="eval-panel hidden" id="evalPanel">
+      <h2 id="evalTitle">Permainan Dihentikan Sementara (Pause)</h2>
+      <p id="evalDesc">Berikut hasil penilaian berdasarkan pertanyaan yang telah diselesaikan:</p>
+      <div class="formula-box">
+        <div><strong>Rumus:</strong> Jawaban Benar ÷ Jumlah Pertanyaan yang Telah Diselesaikan</div>
+        <div class="score-highlight" id="evalFormulaResult">0 / 0 = 0%</div>
+      </div>
+      <button type="button" class="btn-save" id="resumeBtn">Lanjutkan Permainan</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "an_naba_game_state_v1";
+
+    const VERSES = [
+      ["عَمَّ", "يَتَسَآءَلُونَ"],
+      ["عَنِ", "النَّبَإِ", "الْعَظِيمِ"],
+      ["الَّذِي", "هُمْ", "فِيهِ", "مُخْتَلِفُونَ"],
+      ["كَلَّا", "سَيَعْلَمُونَ"],
+      ["ثُمَّ", "كَلَّا", "سَيَعْلَمُونَ"],
+      ["أَلَمْ", "نَجْعَلِ", "الْأَرْضَ", "مِهَادًا"],
+      ["وَالْجِبَالَ", "أَوْتَادًا"],
+      ["وَخَلَقْنَاكُمْ", "أَزْوَاجًا"],
+      ["وَجَعَلْنَا", "نَوْمَكُمْ", "سُبَاتًا"],
+      ["وَجَعَلْنَا", "اللَّيْلَ", "لِبَاسًا"],
+      ["وَجَعَلْنَا", "النَّهَارَ", "مَعَاشًا"],
+      ["وَبَنَيْنَا", "فَوْقَكُمْ", "سَبْعًا", "شِدَادًا"],
+      ["وَجَعَلْنَا", "سِرَاجًا", "وَهَّاجًا"],
+      ["وَأَنزَلْنَا", "مِنَ", "الْمُعْصِرَاتِ", "مَاءً", "ثَجَّاجًا"],
+      ["لِّنُخْرِجَ", "بِهِ", "حَبًّا", "وَنَبَاتًا"],
+      ["وَجَنَّاتٍ", "أَلْفَافًا"],
+      ["إِنَّ", "يَوْمَ", "الْفَصْلِ", "كَانَ", "مِيقَاتًا"],
+      ["يَوْمَ", "يُنفَخُ", "فِي", "الصُّورِ", "فَتَأْتُونَ", "أَفْوَاجًا"],
+      ["وَفُتِحَتِ", "السَّمَاءُ", "فَكَانَتْ", "أَبْوَابًا"],
+      ["وَسُيِّرَتِ", "الْجِبَالُ", "فَكَانَتْ", "سَرَابًا"],
+      ["إِنَّ", "جَهَنَّما", "كَانَتْ", "مِرْصَادًا"],
+      ["لِّلطَّاغِينَ", "مَآبًا"],
+      ["لَّابِثِينَ", "فِيهَا", "أَحْقَابًا"],
+      ["لَا", "يَذُوقُونَ", "فِيهَا", "بَرْدًا", "وَلَا", "شَرَابًا"],
+      ["إِلَّا", "حَمِيمًا", "وَغَسَّاقًا"],
+      ["جَزَاءً", "وِفَاقًا"],
+      ["إِنَّهُمْ", "كَانُوا", "لَا", "يَرْجُونَ", "حِسَابًا"],
+      ["وَكَذَّبُوا", "بِآيَاتِنَا", "كِذَّابًا"],
+      ["وَكُلَّ", "شَيْءٍ", "أَحْصَيْنَاهُ", "كِتَابًا"],
+      ["فَذُوقُوا", "فَلَن", "نَّزِيدَكُمْ", "إِلَّا", "عَذَابًا"],
+      ["إِنَّ", "لِلْمُتَّقِينَ", "مَفَازًا"],
+      ["حَدَائِقَ", "وَأَعْنَابًا"],
+      ["وَكَوَاعِبَ", "أَتْرَابًا"],
+      ["وَكَأْسًا", "دِهَاقًا"],
+      ["لَّا", "يَسْمَعُونَ", "فِيهَا", "لَغْوًا", "وَلَا", "كِذَّابًا"],
+      ["جَزَاءً", "مِّن", "رَّبِّكَ", "عَطَاءً", "حِسَابًا"],
+      ["رَّبِّ", "السَّمَاوَاتِ", "وَالْأَرْضِ", "وَمَا", "بَيْنَهُمَا", "الرَّحْمَٰنِ", "لَا", "يَمْلِكُونَ", "مِنْهُ", "خِطَابًا"],
+      ["يَوْمَ", "يَقُومُ", "الرُّوحُ", "وَالْمَلَائِكَةُ", "صَفًّا", "لَّا", "يَتَكَلَّمُونَ", "إِلَّا", "مَنْ", "أَذِنَ", "لَهُ", "الرَّحْمَٰنُ", "وَقَالَ", "صَوَابًا"],
+      ["ذَٰلِكَ", "الْيَوْمُ", "الْحَقُّ", "فَمَن", "شَاءَ", "اتَّخَذَ", "إِلَىٰ", "رَبِّهِ", "مَآبًا"],
+      ["إِنَّا", "أَنذَرْنَاكُمْ", "عَذَابًا", "قَرِيبًا", "يَوْمَ", "يَنظُرُ", "الْمَرْءُ", "مَا", "قَدَّمَتْ", "يَدَاهُ", "وَيَقُولُ", "الْكَافِرُ", "يَا", "لَيْتَنِي", "كُنتُ", "تُرَابًا"]
+    ];
+
+    const DISTRACTOR_POOL = [
+      "سَيَعْلَمُونَ", "مُخْتَلِفُونَ", "مِهَادًا", "أَوْتَادًا", "أَزْوَاجًا", "سُبَاتًا",
+      "لِبَاسًا", "مَعَاشًا", "شِدَادًا", "وَهَّاجًا", "ثَجَّاجًا", "وَنَبَاتًا",
+      "أَلْفَافًا", "مِيقَاتًا", "أَفْوَاجًا", "أَبْوَابًا", "سَرَابًا", "مِرْصَادًا",
+      "مَآبًا", "أَحْقَابًا", "شَرَابًا", "وَغَسَّاقًا", "وِفَاقًا", "حِسَابًا",
+      "كِذَّابًا", "كِتَابًا", "عَذَابًا", "مَفَازًا", "وَأَعْنَابًا", "أَتْرَابًا",
+      "دِهَاقًا", "خِطَابًا", "صَوَابًا", "تُرَابًا", "الْعَظِيمِ", "الْأَرْضَ",
+      "اللَّيْلَ", "النَّهَارَ", "الْفَصْلِ", "الصُّورِ", "السَّمَاءُ", "الْجِبَالُ"
+    ];
+
+    function createDefaultState() {
+      return {
+        verseIndex: 0,
+        wordIndex: 0,
+        completedVerses: [],
+        correctAnswers: 0,
+        completedQuestions: 0,
+        isPaused: false,
+        isFinished: false,
+        currentOptions: null,
+        wrongClicks: [],
+        lastCorrectOption: null
+      };
+    }
+
+    let state = loadState();
+
+    const progressPill = document.getElementById("progressPill");
+    const scorePill = document.getElementById("scorePill");
+    const completedVersesEl = document.getElementById("completedVerses");
+    const activeVerseBox = document.getElementById("activeVerseBox");
+    const verseLabel = document.getElementById("verseLabel");
+    const wordCounterLabel = document.getElementById("wordCounterLabel");
+    const verseSlots = document.getElementById("verseSlots");
+    const feedbackMsg = document.getElementById("feedbackMsg");
+    const optionsCard = document.getElementById("optionsCard");
+    const optionsGrid = document.getElementById("optionsGrid");
+    const evalPanel = document.getElementById("evalPanel");
+    const evalTitle = document.getElementById("evalTitle");
+    const evalDesc = document.getElementById("evalDesc");
+    const evalFormulaResult = document.getElementById("evalFormulaResult");
+    const stopEvalBtn = document.getElementById("stopEvalBtn");
+    const saveBtn = document.getElementById("saveBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const resumeBtn = document.getElementById("resumeBtn");
+    const toastEl = document.getElementById("toast");
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => toastEl.classList.remove("show"), 2200);
+    }
+
+    function scrollToOptions() {
+      if (state.isPaused || state.isFinished) return;
+      requestAnimationFrame(() => {
+        optionsCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    }
+
+    function normalizeCompletedVerses(parsed) {
+      if (Array.isArray(parsed.completedVerses)) {
+        return parsed.completedVerses.filter(
+          (idx) => typeof idx === "number" && idx >= 0 && idx < VERSES.length
+        );
+      }
+      const fallback = [];
+      for (let i = 0; i < Math.min(parsed.verseIndex || 0, VERSES.length); i++) {
+        fallback.push(i);
+      }
+      return fallback;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        if (
+          typeof parsed.verseIndex === "number" &&
+          typeof parsed.wordIndex === "number" &&
+          typeof parsed.correctAnswers === "number" &&
+          typeof parsed.completedQuestions === "number"
+        ) {
+          return {
+            ...createDefaultState(),
+            ...parsed,
+            completedVerses: normalizeCompletedVerses(parsed),
+            wrongClicks: Array.isArray(parsed.wrongClicks) ? parsed.wrongClicks : []
+          };
+        }
+      } catch (e) {
+        // Abaikan jika data korup
+      }
+      return createDefaultState();
+    }
+
+    function saveStateToStorage() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      showToast("Keadaan permainan disimpan ke local storage.");
+    }
+
+    function resetGame() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = createDefaultState();
+      state.currentOptions = generateOptionsForCurrent();
+      setFeedback("Local storage dihapus. Lanjut ke Ayat ke-1.", "info");
+      render();
+      showToast("Local storage dihapus & permainan direset.");
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function generateOptionsForCurrent() {
+      if (state.isFinished) return [];
+      const targetWord = VERSES[state.verseIndex][state.wordIndex];
+      const allWords = VERSES.flat();
+      const candidates = Array.from(
+        new Set([...allWords, ...DISTRACTOR_POOL])
+      ).filter((w) => w !== targetWord);
+
+      const distractors = shuffleArray(candidates).slice(0, 3);
+      return shuffleArray([targetWord, ...distractors]);
+    }
+
+    function setFeedback(text, type = "info") {
+      feedbackMsg.textContent = text;
+      feedbackMsg.className = `feedback-msg ${type}`;
+    }
+
+    function updateEvaluationPanel() {
+      const total = state.completedQuestions;
+      const correct = state.correctAnswers;
+      const pct = total > 0 ? ((correct / total) * 100).toFixed(1).replace(".", ",") : "0";
+
+      if (state.isFinished) {
+        evalTitle.textContent = "Surat An-Naba Selesai Disusun!";
+        evalDesc.textContent = "Seluruh ayat telah tampil lengkap di atas. Berikut hasil penilaian akhir Anda:";
+        resumeBtn.classList.add("hidden");
+      } else {
+        evalTitle.textContent = "Permainan Dihentikan Sementara (Pause)";
+        evalDesc.textContent = "Permainan dijeda. Berikut penilaian berdasarkan pertanyaan yang telah diselesaikan:";
+        resumeBtn.classList.remove("hidden");
+      }
+
+      evalFormulaResult.textContent = `${correct} / ${total} = ${pct}%`;
+    }
+
+    function renderCompletedVerses() {
+      completedVersesEl.innerHTML = "";
+      state.completedVerses.forEach((vIdx) => {
+        const item = document.createElement("div");
+        item.className = "completed-verse-item";
+
+        const numEl = document.createElement("span");
+        numEl.className = "completed-verse-num";
+        numEl.textContent = `Ayat ${vIdx + 1}`;
+
+        const textEl = document.createElement("div");
+        textEl.className = "completed-verse-text";
+        textEl.textContent = VERSES[vIdx].join(" ");
+
+        item.appendChild(numEl);
+        item.appendChild(textEl);
+        completedVersesEl.appendChild(item);
+      });
+      completedVersesEl.scrollTop = completedVersesEl.scrollHeight;
+    }
+
+    function render() {
+      if (!state.isFinished && (!Array.isArray(state.currentOptions) || state.currentOptions.length !== 4)) {
+        state.currentOptions = generateOptionsForCurrent();
+      }
+
+      const verseWords = VERSES[state.verseIndex] || VERSES[VERSES.length - 1];
+      const currentVerseNum = state.isFinished ? VERSES.length : state.verseIndex + 1;
+      const currentWordNum = state.isFinished ? verseWords.length : state.wordIndex + 1;
+
+      progressPill.textContent = state.isFinished
+        ? "Selesai (40 / 40 Ayat)"
+        : `Ayat ${currentVerseNum} / ${VERSES.length} • Kata ${currentWordNum}`;
+      scorePill.textContent = `Benar: ${state.correctAnswers} | Selesai: ${state.completedQuestions}`;
+
+      renderCompletedVerses();
+
+      if (state.isFinished) {
+        activeVerseBox.classList.add("hidden");
+      } else {
+        activeVerseBox.classList.remove("hidden");
+        verseLabel.textContent = `Ayat ke-${currentVerseNum}`;
+        wordCounterLabel.textContent = `Potongan ke-${currentWordNum} dari ${verseWords.length}`;
+
+        verseSlots.innerHTML = "";
+        verseWords.forEach((word, idx) => {
+          const slot = document.createElement("div");
+          slot.className = "word-slot";
+          if (idx < state.wordIndex) {
+            slot.classList.add("filled");
+            slot.textContent = word;
+          } else {
+            if (idx === state.wordIndex && !state.isPaused) {
+              slot.classList.add("active-slot");
+            }
+            slot.textContent = "••••";
+          }
+          verseSlots.appendChild(slot);
+        });
+      }
+
+      if (state.isPaused || state.isFinished) {
+        optionsCard.classList.add("hidden");
+        evalPanel.classList.remove("hidden");
+        updateEvaluationPanel();
+      } else {
+        optionsCard.classList.remove("hidden");
+        evalPanel.classList.add("hidden");
+        renderOptions();
+      }
+    }
+
+    function renderOptions() {
+      optionsGrid.innerHTML = "";
+      state.currentOptions.forEach((optionWord) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        btn.textContent = optionWord;
+
+        if (state.wrongClicks.includes(optionWord)) {
+          btn.classList.add("wrong");
+        }
+        if (state.lastCorrectOption === optionWord) {
+          btn.classList.add("correct");
+          btn.disabled = true;
+        }
+
+        btn.addEventListener("click", () => handleSelectOption(optionWord));
+        optionsGrid.appendChild(btn);
+      });
+    }
+
+    function handleSelectOption(selectedWord) {
+      if (state.isPaused || state.isFinished) return;
+
+      const targetWord = VERSES[state.verseIndex][state.wordIndex];
+
+      if (selectedWord === targetWord) {
+        state.correctAnswers += 1;
+        state.completedQuestions += 1;
+        state.lastCorrectOption = selectedWord;
+        setFeedback(`Benar! Potongan "${selectedWord}" tepat.`, "success");
+        scorePill.textContent = `Benar: ${state.correctAnswers} | Selesai: ${state.completedQuestions}`;
+        renderOptions();
+        scrollToOptions();
+
+        setTimeout(() => {
+          state.lastCorrectOption = null;
+          state.wrongClicks = [];
+          state.wordIndex += 1;
+
+          if (state.wordIndex >= VERSES[state.verseIndex].length) {
+            if (!state.completedVerses.includes(state.verseIndex)) {
+              state.completedVerses.push(state.verseIndex);
+            }
+
+            if (state.verseIndex + 1 < VERSES.length) {
+              state.verseIndex += 1;
+              state.wordIndex = 0;
+              state.currentOptions = generateOptionsForCurrent();
+              setFeedback(`Lanjut ke Ayat ke-${state.verseIndex + 1}.`, "info");
+              render();
+              scrollToOptions();
+            } else {
+              state.isFinished = true;
+              setFeedback("Seluruh ayat Surat An-Naba telah tampil lengkap!", "success");
+              render();
+            }
+          } else {
+            state.currentOptions = generateOptionsForCurrent();
+            setFeedback("Benar, Lanjutkan!", "info");
+            render();
+            scrollToOptions();
+          }
+        }, 420);
+      } else {
+        if (!state.wrongClicks.includes(selectedWord)) {
+          state.wrongClicks.push(selectedWord);
+        }
+        state.completedQuestions += 1;
+        setFeedback(`Salah! Pilihan "${selectedWord}" belum tepat, silakan pilih kembali.`, "error");
+        scorePill.textContent = `Benar: ${state.correctAnswers} | Selesai: ${state.completedQuestions}`;
+        renderOptions();
+        scrollToOptions();
+      }
+    }
+
+    stopEvalBtn.addEventListener("click", () => {
+      state.isPaused = true;
+      setFeedback("Permainan dijeda. Lihat penilaian di bawah ini.", "info");
+      render();
+    });
+
+    resumeBtn.addEventListener("click", () => {
+      state.isPaused = false;
+      setFeedback(`Lanjut ke Ayat ke-${state.verseIndex + 1}.`, "info");
+      render();
+      scrollToOptions();
+    });
+
+    saveBtn.addEventListener("click", saveStateToStorage);
+    resetBtn.addEventListener("click", resetGame);
+
+    // Inisialisasi tampilan pertama
+    render();
+  </script>
+</body>
+</html>
