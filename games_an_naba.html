@@ -40,7 +40,7 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.6;
-      padding: 16px 10px 0;
+      padding: 16px 10px 24px;
     }
 
     .container {
@@ -327,16 +327,12 @@
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
-      direction: rtl;
       width: 100%;
     }
 
     .option-btn {
       width: 100%;
-      font-family: 'Amiri', serif;
-      font-size: 1.55rem;
-      line-height: 1.5;
-      padding: 10px 8px;
+      padding: 10px 10px;
       border-radius: 12px;
       background: #ffffff;
       border: 2px solid var(--border);
@@ -344,6 +340,27 @@
       text-align: center;
       cursor: pointer;
       transition: all 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .option-arabic {
+      font-family: 'Amiri', serif;
+      font-size: 1.55rem;
+      line-height: 1.45;
+      direction: rtl;
+    }
+
+    .option-meaning {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      font-size: 0.8rem;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--muted);
+      direction: ltr;
     }
 
     .option-btn:hover:not(:disabled) {
@@ -352,9 +369,17 @@
       transform: translateY(-1px);
     }
 
+    .option-btn:hover:not(:disabled) .option-meaning {
+      color: var(--primary-dark);
+    }
+
     .option-btn.wrong {
       background: var(--error-bg);
       border-color: var(--error-border);
+      color: var(--error-text);
+    }
+
+    .option-btn.wrong .option-meaning {
       color: var(--error-text);
     }
 
@@ -365,6 +390,10 @@
       font-weight: 700;
     }
 
+    .option-btn.correct .option-meaning {
+      color: var(--success-text);
+    }
+
     .option-btn:disabled {
       cursor: not-allowed;
       opacity: 0.85;
@@ -373,7 +402,7 @@
     /* Optimasi posisi landscape di HP */
     @media (max-height: 540px) and (orientation: landscape) {
       body {
-        padding: 8px 10px 0;
+        padding: 8px 10px 12px;
         line-height: 1.35;
       }
 
@@ -484,10 +513,17 @@
       }
 
       .option-btn {
-        font-size: 1.25rem;
-        line-height: 1.35;
         padding: 6px 8px;
         border-radius: 9px;
+      }
+
+      .option-arabic {
+        font-size: 1.25rem;
+        line-height: 1.3;
+      }
+
+      .option-meaning {
+        font-size: 0.72rem;
       }
     }
 
@@ -630,7 +666,7 @@
       ["يَوْمَ", "يُنفَخُ", "فِي", "الصُّورِ", "فَتَأْتُونَ", "أَفْوَاجًا"],
       ["وَفُتِحَتِ", "السَّمَاءُ", "فَكَانَتْ", "أَبْوَابًا"],
       ["وَسُيِّرَتِ", "الْجِبَالُ", "فَكَانَتْ", "سَرَابًا"],
-      ["إِنَّ", "جَهَنَّما", "كَانَتْ", "مِرْصَادًا"],
+      ["إِنَّ", "جَهَنَّمَ", "كَانَتْ", "مِرْصَادًا"],
       ["لِّلطَّاغِينَ", "مَآبًا"],
       ["لَّابِثِينَ", "فِيهَا", "أَحْقَابًا"],
       ["لَا", "يَذُوقُونَ", "فِيهَا", "بَرْدًا", "وَلَا", "شَرَابًا"],
@@ -661,6 +697,159 @@
       "دِهَاقًا", "خِطَابًا", "صَوَابًا", "تُرَابًا", "الْعَظِيمِ", "الْأَرْضَ",
       "اللَّيْلَ", "النَّهَارَ", "الْفَصْلِ", "الصُّورِ", "السَّمَاءُ", "الْجِبَالُ"
     ];
+
+    const WORD_TRANSLATIONS = {
+      "عَمَّ": "Tentang apakah",
+      "يَتَسَآءَلُونَ": "mereka saling bertanya?",
+      "عَنِ": "Tentang",
+      "النَّبَإِ": "berita",
+      "الْعَظِيمِ": "yang besar",
+      "الَّذِي": "yang",
+      "هُمْ": "mereka",
+      "فِيهِ": "padanya (tentang berita itu)",
+      "مُخْتَلِفُونَ": "berselisih pendapat.",
+      "كَلَّا": "Sekali-kali tidak!",
+      "سَيَعْلَمُونَ": "Kelak mereka akan mengetahui.",
+      "ثُمَّ": "Kemudian,",
+      "أَلَمْ": "Bukankah",
+      "نَجْعَلِ": "Kami telah menjadikan",
+      "الْأَرْضَ": "bumi",
+      "مِهَادًا": "sebagai hamparan?",
+      "وَالْجِبَالَ": "Dan gunung-gunung",
+      "أَوْتَادًا": "sebagai pasak?",
+      "وَخَلَقْنَاكُمْ": "Dan Kami menciptakan kamu",
+      "أَزْوَاجًا": "berpasang-pasangan,",
+      "وَجَعَلْنَا": "dan Kami menjadikan",
+      "نَوْمَكُمْ": "tidurmu",
+      "سُبَاتًا": "untuk istirahat,",
+      "اللَّيْلَ": "malam",
+      "لِبَاسًا": "sebagai pakaian,",
+      "النَّهَارَ": "siang",
+      "مَعَاشًا": "untuk mencari penghidupan,",
+      "وَبَنَيْنَا": "dan Kami membangun",
+      "فَوْقَكُمْ": "di atas kamu",
+      "سَبْعًا": "tujuh (langit)",
+      "شِدَادًا": "yang kokoh,",
+      "سِرَاجًا": "pelita",
+      "وَهَّاجًا": "yang terang benderang,",
+      "وَأَنزَلْنَا": "dan Kami menurunkan",
+      "مِنَ": "dari",
+      "الْمُعْصِرَاتِ": "awan yang mencurahkan air",
+      "مَاءً": "air",
+      "ثَجَّاجًا": "yang tercurah deras,",
+      "لِّنُخْرِجَ": "untuk Kami tumbuhkan",
+      "بِهِ": "dengannya (air itu)",
+      "حَبًّا": "biji-bijian",
+      "وَنَبَاتًا": "dan tumbuh-tumbuhan,",
+      "وَجَنَّاتٍ": "dan kebun-kebun",
+      "أَلْفَافًا": "yang rindang?",
+      "إِنَّ": "Sungguh,",
+      "يَوْمَ": "hari",
+      "الْفَصْلِ": "keputusan",
+      "كَانَ": "adalah",
+      "مِيقَاتًا": "waktu yang telah ditetapkan,",
+      "يُنفَخُ": "(pada hari) ditiup",
+      "فِي": "pada",
+      "الصُّورِ": "sangkakala",
+      "فَتَأْتُونَ": "lalu kamu datang",
+      "أَفْوَاجًا": "berbondong-bondong,",
+      "وَفُتِحَتِ": "dan dibukalah",
+      "السَّمَاءُ": "langit,",
+      "فَكَانَتْ": "maka terdapatlah",
+      "أَبْوَابًا": "beberapa pintu,",
+      "وَسُيِّرَتِ": "dan dijalankanlah",
+      "الْجِبَالُ": "gunung-gunung",
+      "سَرَابًا": "bagaikan fatamorgana.",
+      "جَهَنَّمَ": "(neraka) Jahanam",
+      "مِرْصَادًا": "(tempat) mengintai,",
+      "لِّلطَّاغِينَ": "bagi orang-orang yang melampaui batas",
+      "مَآبًا": "tempat kembali,",
+      "لَّابِثِينَ": "mereka tinggal",
+      "فِيهَا": "di dalamnya",
+      "أَحْقَابًا": "bermasa-masa lamanya,",
+      "لَا": "tidak",
+      "يَذُوقُونَ": "mereka merasakan",
+      "بَرْدًا": "(kesejukan) dingin",
+      "وَلَا": "dan tidak (pula)",
+      "شَرَابًا": "minuman,",
+      "إِلَّا": "kecuali",
+      "حَمِيمًا": "air yang mendidih",
+      "وَغَسَّاقًا": "dan cairan yang sangat busuk,",
+      "جَزَاءً": "sebagai balasan",
+      "وِفَاقًا": "yang setimpal.",
+      "إِنَّهُمْ": "Sesungguhnya mereka",
+      "كَانُوا": "dahulu",
+      "يَرْجُونَ": "mengharapkan",
+      "حِسَابًا": "perhitungan,",
+      "وَكَذَّبُوا": "dan mereka mendustakan",
+      "بِآيَاتِنَا": "ayat-ayat Kami",
+      "كِذَّابًا": "dengan sungguh-sungguh.",
+      "وَكُلَّ": "Dan segala",
+      "شَيْءٍ": "sesuatu",
+      "أَحْصَيْنَاهُ": "telah Kami catat",
+      "كِتَابًا": "dalam sebuah kitab.",
+      "فَذُوقُوا": "Maka rasakanlah (azab ini).",
+      "فَلَن": "Maka tidak akan",
+      "نَّزِيدَكُمْ": "Kami tambahkan kepada kamu",
+      "عَذَابًا": "selain azab.",
+      "لِلْمُتَّقِينَ": "bagi orang-orang yang bertakwa",
+      "مَفَازًا": "kemenangan (yang besar),",
+      "حَدَائِقَ": "(yaitu) kebun-kebun",
+      "وَأَعْنَابًا": "dan buah anggur,",
+      "وَكَوَاعِبَ": "dan gadis-gadis montok",
+      "أَتْرَابًا": "yang sebaya,",
+      "وَكَأْسًا": "dan gelas-gelas",
+      "دِهَاقًا": "yang penuh (berisi minuman).",
+      "يَسْمَعُونَ": "mereka mendengar",
+      "لَغْوًا": "perkataan yang sia-sia",
+      "مِّن": "dari",
+      "رَّبِّكَ": "Tuhanmu",
+      "عَطَاءً": "pemberian",
+      "رَّبِّ": "Tuhan",
+      "السَّمَاوَاتِ": "langit",
+      "وَمَا": "dan apa",
+      "بَيْنَهُمَا": "di antara keduanya,",
+      "الرَّحْمَٰنِ": "(Dialah) Yang Maha Pemurah.",
+      "يَمْلِكُونَ": "mereka tidak berkuasa",
+      "مِنْهُ": "dari-Nya",
+      "خِطَابًا": "berbicara.",
+      "يَقُومُ": "berdiri",
+      "الرُّوحُ": "Ruh (Jibril)",
+      "وَالْمَلَائِكَةُ": "dan para malaikat",
+      "صَفًّا": "bersaf-saf,",
+      "يَتَكَلَّمُونَ": "mereka tidak berbicara",
+      "مَنْ": "orang yang",
+      "أَذِنَ": "telah memberi izin",
+      "لَهُ": "kepadanya",
+      "الرَّحْمَٰنُ": "Yang Maha Pemurah,",
+      "وَقَالَ": "dan ia berkata",
+      "صَوَابًا": "yang benar.",
+      "ذَٰلِكَ": "Itulah",
+      "الْيَوْمُ": "hari",
+      "الْحَقُّ": "yang pasti terjadi.",
+      "فَمَن": "Maka barang siapa",
+      "شَاءَ": "menghendaki,",
+      "اتَّخَذَ": "tentu ia menempuh jalan kembali",
+      "إِلَىٰ": "kepada",
+      "رَبِّهِ": "Tuhannya.",
+      "إِنَّا": "Sesungguhnya Kami",
+      "أَنذَرْنَاكُمْ": "telah memperingatkan kamu",
+      "قَرِيبًا": "yang dekat,",
+      "يَنظُرُ": "melihat",
+      "الْمَرْءُ": "seseorang",
+      "قَدَّمَتْ": "yang telah diperbuat",
+      "يَدَاهُ": "kedua tangannya,",
+      "وَيَقُولُ": "dan orang kafir berkata,",
+      "الْكَافِرُ": "orang kafir",
+      "يَا": "Wahai,",
+      "لَيْتَنِي": "seandainya aku",
+      "كُنتُ": "dahulu adalah",
+      "تُرَابًا": "tanah."
+    };
+
+    function getTranslation(word) {
+      return WORD_TRANSLATIONS[word] || "Terjemahan belum tersedia";
+    }
 
     function createDefaultState() {
       return {
@@ -886,7 +1075,17 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "option-btn";
-        btn.textContent = optionWord;
+
+        const arabicSpan = document.createElement("span");
+        arabicSpan.className = "option-arabic";
+        arabicSpan.textContent = optionWord;
+
+        const meaningSpan = document.createElement("span");
+        meaningSpan.className = "option-meaning";
+        meaningSpan.textContent = getTranslation(optionWord);
+
+        btn.appendChild(arabicSpan);
+        btn.appendChild(meaningSpan);
 
         if (state.wrongClicks.includes(optionWord)) {
           btn.classList.add("wrong");
