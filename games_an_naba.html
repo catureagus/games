@@ -6,7 +6,7 @@
   <title>Games An-Naba</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #f4f7f5;
@@ -41,6 +41,7 @@
       color: var(--text);
       line-height: 1.6;
       padding: 16px 10px 24px;
+      overflow-x: hidden;
     }
 
     .container {
@@ -245,8 +246,8 @@
     }
 
     .word-slot {
-      min-width: 88px;
-      height: 46px;
+      min-width: 96px;
+      height: 48px;
       padding: 0 12px;
       border-radius: 10px;
       border: 2px dashed #b7c9c1;
@@ -258,13 +259,29 @@
       font-size: 1.45rem;
       color: transparent;
       user-select: none;
-      transition: all 0.25s ease;
+      transition: all 0.22s ease;
+      position: relative;
     }
 
     .word-slot.active-slot {
       border-color: var(--primary);
       background: var(--primary-light);
       box-shadow: 0 0 0 3px rgba(15, 107, 79, 0.14);
+      animation: pulseSlot 1.8s infinite ease-in-out;
+    }
+
+    .word-slot.drag-over {
+      transform: scale(1.08);
+      border-style: solid;
+      border-color: var(--primary-dark);
+      background: #ccf0e1;
+      box-shadow: 0 0 0 5px rgba(15, 107, 79, 0.25);
+    }
+
+    .word-slot.slot-wrong {
+      border-color: var(--error-border) !important;
+      background: var(--error-bg) !important;
+      animation: shakeSlot 0.4s ease;
     }
 
     .word-slot.filled {
@@ -273,6 +290,19 @@
       color: var(--success-text);
       font-weight: 700;
       animation: popIn 0.28s ease;
+    }
+
+    @keyframes pulseSlot {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(15, 107, 79, 0.14); }
+      50% { box-shadow: 0 0 0 6px rgba(15, 107, 79, 0.22); }
+    }
+
+    @keyframes shakeSlot {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
     }
 
     @keyframes popIn {
@@ -330,7 +360,7 @@
       width: 100%;
     }
 
-    .option-btn {
+    .option-card-item {
       width: 100%;
       padding: 10px 10px;
       border-radius: 12px;
@@ -338,8 +368,10 @@
       border: 2px solid var(--border);
       color: var(--text);
       text-align: center;
-      cursor: pointer;
-      transition: all 0.18s ease;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -347,11 +379,21 @@
       gap: 2px;
     }
 
+    .option-card-item:active:not(.disabled) {
+      cursor: grabbing;
+    }
+
+    .option-card-item.dragging {
+      opacity: 0.45;
+      transform: scale(0.96);
+    }
+
     .option-arabic {
       font-family: 'Amiri', serif;
       font-size: 1.55rem;
       line-height: 1.45;
       direction: rtl;
+      pointer-events: none;
     }
 
     .option-meaning {
@@ -361,42 +403,153 @@
       line-height: 1.3;
       color: var(--muted);
       direction: ltr;
+      pointer-events: none;
     }
 
-    .option-btn:hover:not(:disabled) {
+    .option-card-item:hover:not(.disabled) {
       border-color: var(--primary);
       background: var(--primary-light);
-      transform: translateY(-1px);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(15, 107, 79, 0.12);
     }
 
-    .option-btn:hover:not(:disabled) .option-meaning {
+    .option-card-item:hover:not(.disabled) .option-meaning {
       color: var(--primary-dark);
     }
 
-    .option-btn.wrong {
+    .option-card-item.wrong {
       background: var(--error-bg);
       border-color: var(--error-border);
       color: var(--error-text);
     }
 
-    .option-btn.wrong .option-meaning {
+    .option-card-item.wrong .option-meaning {
       color: var(--error-text);
     }
 
-    .option-btn.correct {
+    .option-card-item.correct {
       background: var(--success-bg);
       border-color: var(--success-border);
       color: var(--success-text);
       font-weight: 700;
     }
 
-    .option-btn.correct .option-meaning {
+    .option-card-item.correct .option-meaning {
       color: var(--success-text);
     }
 
-    .option-btn:disabled {
+    .option-card-item.disabled {
       cursor: not-allowed;
       opacity: 0.85;
+    }
+
+    /* Kloning saat drag di layar sentuh (HP/Tablet) */
+    .touch-drag-clone {
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(1.06);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.22);
+      border-color: var(--primary) !important;
+      background: var(--primary-light) !important;
+      opacity: 0.95;
+    }
+
+    /* Efek Ledakan & Skor Melayang (+10 / -10) */
+    .fx-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10000;
+      overflow: hidden;
+    }
+
+    .explosion-ring {
+      position: fixed;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%) scale(0.2);
+      animation: ringExpand 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .explosion-ring.success {
+      border: 4px solid #16a34a;
+      box-shadow: 0 0 20px rgba(22, 163, 74, 0.6);
+    }
+
+    .explosion-ring.error {
+      border: 4px solid #dc2626;
+      box-shadow: 0 0 20px rgba(220, 38, 38, 0.6);
+    }
+
+    @keyframes ringExpand {
+      0% {
+        width: 20px;
+        height: 20px;
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(0.3);
+      }
+      100% {
+        width: 150px;
+        height: 150px;
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(1);
+      }
+    }
+
+    .explosion-particle {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      animation: particleBurst 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes particleBurst {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.2);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.1);
+      }
+    }
+
+    .floating-score {
+      position: fixed;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      transform: translate(-50%, -50%);
+      text-shadow: 0 3px 10px rgba(255, 255, 255, 0.95), 0 2px 6px rgba(0, 0, 0, 0.25);
+      animation: floatScoreUp 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .floating-score.plus {
+      color: #15803d;
+    }
+
+    .floating-score.minus {
+      color: #dc2626;
+    }
+
+    @keyframes floatScoreUp {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -20%) scale(0.5);
+      }
+      20% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.25);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -140%) scale(1);
+      }
     }
 
     /* Optimasi posisi landscape di HP */
@@ -512,7 +665,7 @@
         gap: 6px;
       }
 
-      .option-btn {
+      .option-card-item {
         padding: 6px 8px;
         border-radius: 9px;
       }
@@ -588,13 +741,13 @@
   <div class="container">
     <header>
       <h1>Games An-Naba</h1>
-      <p>Pilih potongan ayat yang tepat</p>
+      <p>Seret (drag) potongan ayat ke kotak tujuan yang berkedip</p>
     </header>
 
     <div class="toolbar">
       <div class="status-group">
         <span class="status-pill" id="progressPill">Ayat 1 / 40 • Kata 1</span>
-        <span id="scorePill">Benar: 0 | Selesai: 0</span>
+        <span id="scorePill">Poin: 0 | Benar: 0 | Selesai: 0</span>
       </div>
       <div class="btn-group">
         <button type="button" class="btn-stop" id="stopEvalBtn">Hentikan dan Nilai</button>
@@ -620,12 +773,12 @@
       </div>
 
       <div class="feedback-msg info" id="feedbackMsg" role="status" aria-live="polite">
-        Silakan pilih potongan ayat yang benar di bawah ini.
+        Tarik potongan ayat yang benar di bawah lalu lepaskan ke kotak tujuan.
       </div>
     </div>
 
     <div class="card options-card" id="optionsCard">
-      <div class="options-title">Pilih potongan ayat yang benar:</div>
+      <div class="options-title"></div>
       <div class="options-grid" id="optionsGrid"></div>
     </div>
 
@@ -633,17 +786,19 @@
       <h2 id="evalTitle">Permainan Dihentikan Sementara (Pause)</h2>
       <p id="evalDesc">Berikut hasil penilaian berdasarkan pertanyaan yang telah diselesaikan:</p>
       <div class="formula-box">
-        <div><strong>Rumus:</strong> Jawaban Benar ÷ Jumlah Pertanyaan yang Telah Diselesaikan</div>
+        <div><strong>Total Poin:</strong> <span id="evalPoints">0</span> poin (+10 benar / -10 salah)</div>
+        <div style="margin-top:6px;"><strong>Rumus Akurasi:</strong> Jawaban Benar ÷ Jumlah Pertanyaan yang Telah Diselesaikan</div>
         <div class="score-highlight" id="evalFormulaResult">0 / 0 = 0%</div>
       </div>
       <button type="button" class="btn-save" id="resumeBtn">Lanjutkan Permainan</button>
     </div>
   </div>
 
+  <div class="fx-layer" id="fxLayer" aria-hidden="true"></div>
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = "an_naba_game_state_v1";
+    const STORAGE_KEY = "an_naba_game_state_v2";
 
     const VERSES = [
       ["عَمَّ", "يَتَسَآءَلُونَ"],
@@ -848,7 +1003,7 @@
     };
 
     function getTranslation(word) {
-      return WORD_TRANSLATIONS[word] || "";
+      return WORD_TRANSLATIONS[word] || "Terjemahan belum tersedia";
     }
 
     function createDefaultState() {
@@ -858,6 +1013,7 @@
         completedVerses: [],
         correctAnswers: 0,
         completedQuestions: 0,
+        scorePoints: 0,
         isPaused: false,
         isFinished: false,
         currentOptions: null,
@@ -867,6 +1023,8 @@
     }
 
     let state = loadState();
+    let draggedWord = null;
+    let isTransitioning = false;
 
     const progressPill = document.getElementById("progressPill");
     const scorePill = document.getElementById("scorePill");
@@ -881,11 +1039,13 @@
     const evalPanel = document.getElementById("evalPanel");
     const evalTitle = document.getElementById("evalTitle");
     const evalDesc = document.getElementById("evalDesc");
+    const evalPoints = document.getElementById("evalPoints");
     const evalFormulaResult = document.getElementById("evalFormulaResult");
     const stopEvalBtn = document.getElementById("stopEvalBtn");
     const saveBtn = document.getElementById("saveBtn");
     const resetBtn = document.getElementById("resetBtn");
     const resumeBtn = document.getElementById("resumeBtn");
+    const fxLayer = document.getElementById("fxLayer");
     const toastEl = document.getElementById("toast");
 
     function showToast(msg) {
@@ -895,11 +1055,64 @@
       showToast._timer = setTimeout(() => toastEl.classList.remove("show"), 2200);
     }
 
-    function scrollToOptions() {
-      if (state.isPaused || state.isFinished) return;
-      requestAnimationFrame(() => {
-        optionsCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      });
+    function updateStatusBar() {
+      const verseWords = VERSES[state.verseIndex] || VERSES[VERSES.length - 1];
+      const currentVerseNum = state.isFinished ? VERSES.length : state.verseIndex + 1;
+      const currentWordNum = state.isFinished ? verseWords.length : state.wordIndex + 1;
+
+      progressPill.textContent = state.isFinished
+        ? "Selesai (40 / 40 Ayat)"
+        : `Ayat ${currentVerseNum} / ${VERSES.length} • Kata ${currentWordNum}`;
+      scorePill.textContent = `Poin: ${state.scorePoints} | Benar: ${state.correctAnswers} | Selesai: ${state.completedQuestions}`;
+    }
+
+    /**
+     * Efek ledakan partikel + cincin gelombang + angka melayang (+10 / -10)
+     */
+    function triggerExplosionEffect(x, y, isSuccess) {
+      // 1. Cincin ledakan
+      const ring = document.createElement("div");
+      ring.className = `explosion-ring ${isSuccess ? "success" : "error"}`;
+      ring.style.left = `${x}px`;
+      ring.style.top = `${y}px`;
+      fxLayer.appendChild(ring);
+      setTimeout(() => ring.remove(), 700);
+
+      // 2. Percikan partikel ledakan
+      const colors = isSuccess
+        ? ["#16a34a", "#22c55e", "#4ade80", "#facc15", "#15803d"]
+        : ["#dc2626", "#ef4444", "#f87171", "#fb923c", "#991b1b"];
+
+      const particleCount = 24;
+      for (let i = 0; i < particleCount; i++) {
+        const p = document.createElement("div");
+        p.className = "explosion-particle";
+        const angle = (Math.PI * 2 * i) / particleCount + (Math.random() - 0.5) * 0.35;
+        const distance = 45 + Math.random() * 65;
+        const dx = Math.cos(angle) * distance;
+        const dy = Math.sin(angle) * distance;
+        const size = 6 + Math.random() * 7;
+
+        p.style.left = `${x}px`;
+        p.style.top = `${y}px`;
+        p.style.width = `${size}px`;
+        p.style.height = `${size}px`;
+        p.style.backgroundColor = colors[i % colors.length];
+        p.style.setProperty("--dx", `${dx}px`);
+        p.style.setProperty("--dy", `${dy}px`);
+
+        fxLayer.appendChild(p);
+        setTimeout(() => p.remove(), 750);
+      }
+
+      // 3. Angka skor melayang (+10 atau -10)
+      const scoreTag = document.createElement("div");
+      scoreTag.className = `floating-score ${isSuccess ? "plus" : "minus"}`;
+      scoreTag.textContent = isSuccess ? "+10" : "-10";
+      scoreTag.style.left = `${x}px`;
+      scoreTag.style.top = `${y - 10}px`;
+      fxLayer.appendChild(scoreTag);
+      setTimeout(() => scoreTag.remove(), 3000);
     }
 
     function normalizeCompletedVerses(parsed) {
@@ -929,6 +1142,7 @@
           return {
             ...createDefaultState(),
             ...parsed,
+            scorePoints: typeof parsed.scorePoints === "number" ? parsed.scorePoints : parsed.correctAnswers * 10,
             completedVerses: normalizeCompletedVerses(parsed),
             wrongClicks: Array.isArray(parsed.wrongClicks) ? parsed.wrongClicks : []
           };
@@ -947,8 +1161,9 @@
     function resetGame() {
       localStorage.removeItem(STORAGE_KEY);
       state = createDefaultState();
+      isTransitioning = false;
       state.currentOptions = generateOptionsForCurrent();
-      setFeedback("Local storage dihapus. Lanjut ke Ayat ke-1.", "info");
+      setFeedback("Permainan direset. Tarik potongan ayat ke kotak tujuan.", "info");
       render();
       showToast("Local storage dihapus & permainan direset.");
     }
@@ -994,6 +1209,7 @@
         resumeBtn.classList.remove("hidden");
       }
 
+      evalPoints.textContent = state.scorePoints;
       evalFormulaResult.textContent = `${correct} / ${total} = ${pct}%`;
     }
 
@@ -1027,11 +1243,7 @@
       const currentVerseNum = state.isFinished ? VERSES.length : state.verseIndex + 1;
       const currentWordNum = state.isFinished ? verseWords.length : state.wordIndex + 1;
 
-      progressPill.textContent = state.isFinished
-        ? "Selesai (40 / 40 Ayat)"
-        : `Ayat ${currentVerseNum} / ${VERSES.length} • Kata ${currentWordNum}`;
-      scorePill.textContent = `Benar: ${state.correctAnswers} | Selesai: ${state.completedQuestions}`;
-
+      updateStatusBar();
       renderCompletedVerses();
 
       if (state.isFinished) {
@@ -1051,6 +1263,8 @@
           } else {
             if (idx === state.wordIndex && !state.isPaused) {
               slot.classList.add("active-slot");
+              slot.id = "activeTargetSlot";
+              setupSlotDropZone(slot);
             }
             slot.textContent = "••••";
           }
@@ -1069,12 +1283,122 @@
       }
     }
 
+    function setupSlotDropZone(slot) {
+      slot.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        if (isTransitioning || state.isPaused || state.isFinished) return;
+        e.dataTransfer.dropEffect = "move";
+        slot.classList.add("drag-over");
+      });
+
+      slot.addEventListener("dragleave", () => {
+        slot.classList.remove("drag-over");
+      });
+
+      slot.addEventListener("drop", (e) => {
+        e.preventDefault();
+        slot.classList.remove("drag-over");
+        if (isTransitioning || state.isPaused || state.isFinished) return;
+
+        const word = e.dataTransfer.getData("text/plain") || draggedWord;
+        if (!word) return;
+
+        const rect = slot.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        handleDropAnswer(word, cx, cy);
+      });
+    }
+
+    function setupTouchDrag(cardEl, optionWord) {
+      let cloneEl = null;
+      let isDraggingTouch = false;
+
+      cardEl.addEventListener("touchstart", (e) => {
+        if (isTransitioning || state.isPaused || state.isFinished || cardEl.classList.contains("disabled")) return;
+        const touch = e.touches[0];
+        isDraggingTouch = true;
+        cardEl.classList.add("dragging");
+
+        const rect = cardEl.getBoundingClientRect();
+        cloneEl = cardEl.cloneNode(true);
+        cloneEl.classList.remove("dragging");
+        cloneEl.classList.add("touch-drag-clone");
+        cloneEl.style.width = `${rect.width}px`;
+        cloneEl.style.left = `${touch.clientX}px`;
+        cloneEl.style.top = `${touch.clientY}px`;
+        document.body.appendChild(cloneEl);
+      }, { passive: true });
+
+      cardEl.addEventListener("touchmove", (e) => {
+        if (!isDraggingTouch || !cloneEl) return;
+        e.preventDefault();
+        const touch = e.touches[0];
+        cloneEl.style.left = `${touch.clientX}px`;
+        cloneEl.style.top = `${touch.clientY}px`;
+
+        const activeSlot = document.getElementById("activeTargetSlot");
+        if (activeSlot) {
+          const sRect = activeSlot.getBoundingClientRect();
+          const pad = 16;
+          const isOver =
+            touch.clientX >= sRect.left - pad &&
+            touch.clientX <= sRect.right + pad &&
+            touch.clientY >= sRect.top - pad &&
+            touch.clientY <= sRect.bottom + pad;
+          activeSlot.classList.toggle("drag-over", isOver);
+        }
+      }, { passive: false });
+
+      cardEl.addEventListener("touchend", (e) => {
+        if (!isDraggingTouch) return;
+        isDraggingTouch = false;
+        cardEl.classList.remove("dragging");
+
+        if (cloneEl) {
+          cloneEl.remove();
+          cloneEl = null;
+        }
+
+        const activeSlot = document.getElementById("activeTargetSlot");
+        if (activeSlot) {
+          activeSlot.classList.remove("drag-over");
+          const touch = e.changedTouches[0];
+          const sRect = activeSlot.getBoundingClientRect();
+          const pad = 20;
+          const isDroppedOnSlot =
+            touch.clientX >= sRect.left - pad &&
+            touch.clientX <= sRect.right + pad &&
+            touch.clientY >= sRect.top - pad &&
+            touch.clientY <= sRect.bottom + pad;
+
+          if (isDroppedOnSlot) {
+            const cx = sRect.left + sRect.width / 2;
+            const cy = sRect.top + sRect.height / 2;
+            handleDropAnswer(optionWord, cx, cy);
+          }
+        }
+      });
+
+      cardEl.addEventListener("touchcancel", () => {
+        isDraggingTouch = false;
+        cardEl.classList.remove("dragging");
+        if (cloneEl) {
+          cloneEl.remove();
+          cloneEl = null;
+        }
+        const activeSlot = document.getElementById("activeTargetSlot");
+        if (activeSlot) activeSlot.classList.remove("drag-over");
+      });
+    }
+
     function renderOptions() {
       optionsGrid.innerHTML = "";
       state.currentOptions.forEach((optionWord) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "option-btn";
+        const card = document.createElement("div");
+        card.className = "option-card-item";
+        card.setAttribute("role", "button");
+        card.setAttribute("tabindex", "0");
 
         const arabicSpan = document.createElement("span");
         arabicSpan.className = "option-arabic";
@@ -1084,37 +1408,66 @@
         meaningSpan.className = "option-meaning";
         meaningSpan.textContent = getTranslation(optionWord);
 
-        btn.appendChild(arabicSpan);
-        btn.appendChild(meaningSpan);
+        card.appendChild(arabicSpan);
+        card.appendChild(meaningSpan);
 
         if (state.wrongClicks.includes(optionWord)) {
-          btn.classList.add("wrong");
-        }
-        if (state.lastCorrectOption === optionWord) {
-          btn.classList.add("correct");
-          btn.disabled = true;
+          card.classList.add("wrong");
         }
 
-        btn.addEventListener("click", () => handleSelectOption(optionWord));
-        optionsGrid.appendChild(btn);
+        if (state.lastCorrectOption === optionWord || isTransitioning) {
+          if (state.lastCorrectOption === optionWord) {
+            card.classList.add("correct");
+          }
+          card.classList.add("disabled");
+          card.draggable = false;
+        } else {
+          card.draggable = true;
+          card.addEventListener("dragstart", (e) => {
+            draggedWord = optionWord;
+            card.classList.add("dragging");
+            e.dataTransfer.effectAllowed = "move";
+            e.dataTransfer.setData("text/plain", optionWord);
+          });
+          card.addEventListener("dragend", () => {
+            draggedWord = null;
+            card.classList.remove("dragging");
+            const activeSlot = document.getElementById("activeTargetSlot");
+            if (activeSlot) activeSlot.classList.remove("drag-over");
+          });
+          setupTouchDrag(card, optionWord);
+        }
+
+        optionsGrid.appendChild(card);
       });
     }
 
-    function handleSelectOption(selectedWord) {
-      if (state.isPaused || state.isFinished) return;
+    function handleDropAnswer(selectedWord, effectX, effectY) {
+      if (isTransitioning || state.isPaused || state.isFinished) return;
 
       const targetWord = VERSES[state.verseIndex][state.wordIndex];
+      const activeSlot = document.getElementById("activeTargetSlot");
 
       if (selectedWord === targetWord) {
+        isTransitioning = true;
         state.correctAnswers += 1;
         state.completedQuestions += 1;
+        state.scorePoints += 10;
         state.lastCorrectOption = selectedWord;
-        setFeedback(`Benar! Potongan "${selectedWord}" tepat.`, "success");
-        scorePill.textContent = `Benar: ${state.correctAnswers} | Selesai: ${state.completedQuestions}`;
+
+        if (activeSlot) {
+          activeSlot.classList.remove("active-slot", "slot-wrong");
+          activeSlot.classList.add("filled");
+          activeSlot.textContent = selectedWord;
+        }
+
+        triggerExplosionEffect(effectX, effectY, true);
+        setFeedback(`Benar (+10)! Potongan "${selectedWord}" tepat.`, "success");
+        updateStatusBar();
         renderOptions();
-        scrollToOptions();
 
         setTimeout(() => {
+          isTransitioning = false;
           state.lastCorrectOption = null;
           state.wrongClicks = [];
           state.wordIndex += 1;
@@ -1130,7 +1483,6 @@
               state.currentOptions = generateOptionsForCurrent();
               setFeedback(`Lanjut ke Ayat ke-${state.verseIndex + 1}.`, "info");
               render();
-              scrollToOptions();
             } else {
               state.isFinished = true;
               setFeedback("Seluruh ayat Surat An-Naba telah tampil lengkap!", "success");
@@ -1138,20 +1490,28 @@
             }
           } else {
             state.currentOptions = generateOptionsForCurrent();
-            setFeedback("Benar, Lanjutkan!", "info");
+            setFeedback("Benar, lanjut tarik potongan berikutnya!", "info");
             render();
-            scrollToOptions();
           }
-        }, 420);
+        }, 650);
       } else {
         if (!state.wrongClicks.includes(selectedWord)) {
           state.wrongClicks.push(selectedWord);
         }
         state.completedQuestions += 1;
-        setFeedback(`Salah! Pilihan "${selectedWord}" belum tepat, silakan pilih kembali.`, "error");
-        scorePill.textContent = `Benar: ${state.correctAnswers} | Selesai: ${state.completedQuestions}`;
+        state.scorePoints -= 10;
+
+        if (activeSlot) {
+          activeSlot.classList.remove("slot-wrong");
+          void activeSlot.offsetWidth; // trigger reflow agar animasi goyang ulang
+          activeSlot.classList.add("slot-wrong");
+          setTimeout(() => activeSlot.classList.remove("slot-wrong"), 450);
+        }
+
+        triggerExplosionEffect(effectX, effectY, false);
+        setFeedback(`Salah (-10)! Pilihan "${selectedWord}" belum tepat, coba lagi.`, "error");
+        updateStatusBar();
         renderOptions();
-        scrollToOptions();
       }
     }
 
@@ -1165,7 +1525,6 @@
       state.isPaused = false;
       setFeedback(`Lanjut ke Ayat ke-${state.verseIndex + 1}.`, "info");
       render();
-      scrollToOptions();
     });
 
     saveBtn.addEventListener("click", saveStateToStorage);
