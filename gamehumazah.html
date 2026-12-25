@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Latihan Arti Per Kata - QS. Al-Humazah</title>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --accent: #eab308;
+      --accent-soft: #fef9c3;
+      --green: #16a34a;
+      --green-soft: #dcfce7;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 20px 14px 48px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 560px;
+      background: var(--card);
+      border-radius: 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+      position: sticky;
+      top: 0;
+      background: var(--card);
+      z-index: 10;
+    }
+
+    .verse-meta { text-align: center; line-height: 1.3; }
+    .verse-meta strong { display: block; font-size: 14px; }
+    .verse-meta span { color: var(--muted); font-size: 12px; }
+
+    .icon-btn {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 12px;
+      cursor: pointer;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .icon-btn:hover { background: #f3f4f6; }
+
+    .progress-wrap { height: 5px; background: #eef2f7; width: 100%; }
+    .progress-bar { height: 100%; width: 0%; background: var(--green); transition: width 0.25s ease; }
+
+    .hint {
+      padding: 14px 18px 6px;
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .words-board {
+      display: flex;
+      flex-wrap: wrap;
+      flex-direction: row-reverse;
+      justify-content: center;
+      gap: 18px 12px;
+      padding: 14px 18px 20px;
+    }
+
+    .word-item {
+      width: calc(33.333% - 10px);
+      min-width: 130px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .arabic-word {
+      font-size: 32px;
+      line-height: 1.5;
+      cursor: pointer;
+      padding: 2px 8px;
+      border-radius: 10px;
+      transition: background 0.15s;
+      user-select: none;
+    }
+
+    .arabic-word:hover { background: var(--blue-soft); }
+
+    .drop-slot {
+      width: 100%;
+      min-height: 56px;
+      border: 2px dashed #cbd5e1;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 10px;
+      background: #fafafa;
+      transition: all 0.12s ease;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .drop-slot.drag-over {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: scale(1.03);
+    }
+
+    .drop-slot.filled {
+      border-style: solid;
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px;
+    }
+
+    .drop-slot.correct { border-color: var(--green) !important; background: var(--green-soft) !important; }
+    .drop-slot.wrong { border-color: var(--red) !important; background: var(--red-soft) !important; }
+
+    .explanation-box {
+      margin: 0 18px 14px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--blue-soft);
+      border: 1px solid #bfdbfe;
+      font-size: 13px;
+      color: #1e3a8a;
+      display: none;
+    }
+
+    .explanation-box.show { display: block; }
+
+    .section-title {
+      padding: 10px 18px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .bank {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      padding: 10px 18px 20px;
+      min-height: 78px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: #fcfcfd;
+    }
+
+    .bank.drag-over { background: #f1f5f9; }
+
+    .meaning-chip {
+      background: #ffffff;
+      border: 1.5px solid #d1d5db;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+      transition: transform 0.1s, opacity 0.1s;
+      max-width: 100%;
+    }
+
+    .meaning-chip.armed {
+      border-color: var(--accent);
+      transform: scale(1.03);
+    }
+
+    .meaning-chip.dragging {
+      opacity: 0.35;
+    }
+
+    .drag-ghost {
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(1.06);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.18);
+      border-color: var(--accent);
+      background: #fffbeb;
+    }
+
+    .drop-slot .meaning-chip {
+      width: 100%;
+      box-shadow: none;
+      border-color: transparent;
+      background: transparent;
+    }
+
+    .drop-slot.correct .meaning-chip { color: #14532d; font-weight: 600; }
+    .drop-slot.wrong .meaning-chip { color: #7f1d1d; font-weight: 600; }
+
+    .feedback {
+      margin: 16px 18px 0;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      display: none;
+    }
+
+    .feedback.show { display: block; }
+    .feedback.ok { background: var(--green-soft); border-color: #86efac; color: #14532d; }
+    .feedback.err { background: var(--red-soft); border-color: #fca5a5; color: #7f1d1d; }
+
+    .feedback-header { font-weight: 700; font-size: 15px; margin-bottom: 6px; }
+    .full-arabic { direction: rtl; text-align: right; font-size: 24px; margin: 6px 0; }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      padding: 16px 18px 22px;
+      scroll-margin-bottom: 24px;
+    }
+
+    .btn {
+      flex: 1;
+      border: none;
+      border-radius: 999px;
+      padding: 13px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary { background: #e5e7eb; color: var(--text); }
+    .btn-primary { background: var(--green); color: #ffffff; }
+    .btn-primary.pulse { box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.22); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <button class="icon-btn" id="prevBtn" type="button" title="Ayat sebelumnya">‹</button>
+      <div class="verse-meta">
+        <strong>QS. Al-Humazah</strong>
+        <span id="ayahInfo">Ayat 1/9</span>
+      </div>
+      <button class="icon-btn" id="nextBtn" type="button" title="Ayat berikutnya">›</button>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="hint">
+      Tahan sebentar (60 ms) atau langsung geser arti ke kotak kata Arab. Setelah semua terpasang, yang salah ditandai merah lalu otomatis ke tombol Lanjut.
+    </div>
+
+    <div class="words-board" id="wordsBoard"></div>
+    <div class="explanation-box" id="explanationBox"></div>
+
+    <div class="section-title">Bank Arti (Drag ke atas)</div>
+    <div class="bank" id="meaningBank"></div>
+
+    <div class="feedback" id="feedbackBox">
+      <div class="feedback-header" id="feedbackTitle"></div>
+      <div class="full-arabic" id="fullArabic"></div>
+      <div id="fullTranslation" style="font-size: 13px;"></div>
+    </div>
+
+    <div class="actions" id="actionsBar">
+      <button class="btn btn-secondary" id="retryBtn" type="button">Kembalikan yang Salah</button>
+      <button class="btn btn-primary" id="nextActionBtn" type="button">Lanjut</button>
+    </div>
+  </div>
+
+  <script>
+    // Atur waktu tahan klik sebelum drag aktif (ms). Ubah ke 0 jika ingin instan.
+    const DRAG_DELAY_MS = 60;
+    const MOVE_THRESHOLD_PX = 5;
+
+    const VERSES = [
+      {
+        ayah: 1,
+        fullArabic: "وَيْلٌ لِكُلِّ هُمَزَةٍ لُمَزَةٍ",
+        translation: "Kecelakaanlah bagi setiap pengumpat lagi pencela,",
+        words: [
+          { arabic: "وَيْلٌ", meaning: "kecelakaanlah", note: "Ungkapan ancaman atau celaka yang berat." },
+          { arabic: "لِكُلِّ", meaning: "bagi setiap", note: "Huruf jar 'li' + 'kulli' (setiap)." },
+          { arabic: "هُمَزَةٍ", meaning: "pengumpat", note: "Mencela atau mengumpat dengan isyarat/ucapan di depan." },
+          { arabic: "لُمَزَةٍ", meaning: "pencela", note: "Mencela atau menjatuhkan orang lain di belakang." }
+        ]
+      },
+      {
+        ayah: 2,
+        fullArabic: "الَّذِي جَمَعَ مَالًا وَعَدَّدَهُ",
+        translation: "yang mengumpulkan harta dan menghitung-hitungnya,",
+        words: [
+          { arabic: "الَّذِي", meaning: "yang", note: "Isim maushul (kata sambung)." },
+          { arabic: "جَمَعَ", meaning: "mengumpulkan", note: "Fi'il madhi: menimbun atau menghimpun." },
+          { arabic: "مَالًا", meaning: "harta", note: "Maf'ul bih: kekayaan/harta benda." },
+          { arabic: "وَعَدَّدَهُ", meaning: "dan menghitung-hitungnya", note: "Sibuk menghitung dan membanggakan jumlah hartanya." }
+        ]
+      },
+      {
+        ayah: 3,
+        fullArabic: "يَحْسَبُ أَنَّ مَالَهُ أَخْلَدَهُ",
+        translation: "dia mengira bahwa hartanya itu dapat mengekalkannya,",
+        words: [
+          { arabic: "يَحْسَبُ", meaning: "dia mengira", note: "Menyangka atau berprasangka." },
+          { arabic: "أَنَّ", meaning: "bahwa", note: "Huruf taukid/penegas." },
+          { arabic: "مَالَهُ", meaning: "hartanya", note: "'Mal' (harta) + dhamir 'hu' (nya)." },
+          { arabic: "أَخْلَدَهُ", meaning: "mengekalkannya", note: "Membuatnya kekal abadi." }
+        ]
+      },
+      {
+        ayah: 4,
+        fullArabic: "كَلَّا لَيُنْبَذَنَّ فِي الْحُطَمَةِ",
+        translation: "Sekali-kali tidak! Sesungguhnya dia benar-benar akan dilemparkan ke dalam (neraka) Huthamah.",
+        words: [
+          { arabic: "كَلَّا", meaning: "sekali-kali tidak", note: "Kata bantahan tegas atas anggapan keliru." },
+          { arabic: "لَيُنْبَذَنَّ", meaning: "sungguh dia akan dilemparkan", note: "Fi'il majhul bertaukid: dilemparkan tanpa peduli." },
+          { arabic: "فِي", meaning: "ke dalam", note: "Huruf jar penunjuk tempat." },
+          { arabic: "الْحُطَمَةِ", meaning: "(neraka) Huthamah", note: "Nama neraka yang menghancurkan apa saja." }
+        ]
+      },
+      {
+        ayah: 5,
+        fullArabic: "وَمَا أَدْرَاكَ مَا الْحُطَمَةُ",
+        translation: "Dan tahukah kamu apakah (neraka) Huthamah itu?",
+        words: [
+          { arabic: "وَمَا", meaning: "dan apakah", note: "Huruf 'wa' (dan) + 'ma' (apa/apakah)." },
+          { arabic: "أَدْرَاكَ", meaning: "tahukah kamu", note: "Menunjukkan dahsyatnya perkara yang akan disebutkan." },
+          { arabic: "مَا", meaning: "apa", note: "Kata tanya." },
+          { arabic: "الْحُطَمَةُ", meaning: "Huthamah itu", note: "Subjek yang dijelaskan pada ayat berikutnya." }
+        ]
+      },
+      {
+        ayah: 6,
+        fullArabic: "نَارُ اللَّهِ الْمُوقَدَةُ",
+        translation: "(Yaitu) api (azab) Allah yang dinyalakan,",
+        words: [
+          { arabic: "نَارُ", meaning: "api", note: "Api azab yang sangat panas." },
+          { arabic: "اللَّهِ", meaning: "Allah", note: "Idhafah yang menegaskan dahsyatnya api tersebut." },
+          { arabic: "الْمُوقَدَةُ", meaning: "yang dinyalakan", note: "Terus berkobar dan dikobarkan." }
+        ]
+      },
+      {
+        ayah: 7,
+        fullArabic: "الَّتِي تَطَّلِعُ عَلَى الْأَفْئِدَةِ",
+        translation: "yang (membakar) sampai ke hati.",
+        words: [
+          { arabic: "الَّتِي", meaning: "yang", note: "Isim maushul muannats." },
+          { arabic: "تَطَّلِعُ", meaning: "membakar naik", note: "Menembus dan naik hingga ke bagian terdalam." },
+          { arabic: "عَلَى", meaning: "sampai ke", note: "Huruf jar." },
+          { arabic: "الْأَفْئِدَةِ", meaning: "hati", note: "Jamak dari 'fu'ad' (hati/lubuk jiwa)." }
+        ]
+      },
+      {
+        ayah: 8,
+        fullArabic: "إِنَّهَا عَلَيْهِمْ مُؤْصَدَةٌ",
+        translation: "Sesungguhnya api itu ditutup rapat atas mereka,",
+        words: [
+          { arabic: "إِنَّهَا", meaning: "sesungguhnya ia (api itu)", note: "'Inna' + dhamir 'ha' (merujuk ke api)." },
+          { arabic: "عَلَيْهِمْ", meaning: "atas mereka", note: "Melingkupi para penghuninya." },
+          { arabic: "مُؤْصَدَةٌ", meaning: "ditutup rapat", note: "Terkunci sehingga tidak ada jalan keluar." }
+        ]
+      },
+      {
+        ayah: 9,
+        fullArabic: "فِي عَمَدٍ مُمَدَّدَةٍ",
+        translation: "(sedang mereka itu) diikat pada tiang-tiang yang panjang.",
+        words: [
+          { arabic: "فِي", meaning: "di / dalam", note: "Huruf jar." },
+          { arabic: "عَمَدٍ", meaning: "tiang-tiang", note: "Jamak dari 'amad' (tiang/pilar)." },
+          { arabic: "مُمَدَّدَةٍ", meaning: "yang panjang", note: "Memanjang/terbentang kokoh." }
+        ]
+      }
+    ];
+
+    let currentIndex = 0;
+    let dragState = null;
+
+    const wordsBoard = document.getElementById("wordsBoard");
+    const meaningBank = document.getElementById("meaningBank");
+    const explanationBox = document.getElementById("explanationBox");
+    const feedbackBox = document.getElementById("feedbackBox");
+    const feedbackTitle = document.getElementById("feedbackTitle");
+    const fullArabic = document.getElementById("fullArabic");
+    const fullTranslation = document.getElementById("fullTranslation");
+    const actionsBar = document.getElementById("actionsBar");
+    const nextActionBtn = document.getElementById("nextActionBtn");
+    const progressBar = document.getElementById("progressBar");
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function renderVerse(index) {
+      currentIndex = (index + VERSES.length) % VERSES.length;
+      const verse = VERSES[currentIndex];
+
+      document.getElementById("ayahInfo").textContent = `Ayat ${verse.ayah}/${VERSES.length}`;
+      progressBar.style.width = `${((currentIndex + 1) / VERSES.length) * 100}%`;
+      nextActionBtn.textContent = currentIndex === VERSES.length - 1 ? "Selesai / Ulang" : "Lanjut";
+      nextActionBtn.classList.remove("pulse");
+
+      explanationBox.classList.remove("show");
+      explanationBox.textContent = "";
+      feedbackBox.className = "feedback";
+
+      wordsBoard.innerHTML = "";
+      meaningBank.innerHTML = "";
+
+      verse.words.forEach((word, i) => {
+        const item = document.createElement("div");
+        item.className = "word-item";
+
+        const ar = document.createElement("div");
+        ar.className = "arabic-word";
+        ar.textContent = word.arabic;
+        ar.title = "Klik untuk penjelasan";
+        ar.addEventListener("click", () => {
+          explanationBox.textContent = `${word.arabic} — ${word.note}`;
+          explanationBox.classList.add("show");
+        });
+
+        const slot = document.createElement("div");
+        slot.className = "drop-slot";
+        slot.dataset.expected = word.meaning;
+        slot.textContent = "Drop arti";
+
+        item.appendChild(ar);
+        item.appendChild(slot);
+        wordsBoard.appendChild(item);
+      });
+
+      shuffle(verse.words).forEach((word, idx) => {
+        const chip = document.createElement("div");
+        chip.className = "meaning-chip";
+        chip.id = `chip-${currentIndex}-${idx}`;
+        chip.textContent = word.meaning;
+        chip.dataset.meaning = word.meaning;
+        attachPointerDrag(chip);
+        meaningBank.appendChild(chip);
+      });
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function createGhost(chip, x, y) {
+      const ghost = document.createElement("div");
+      ghost.className = "meaning-chip drag-ghost";
+      ghost.textContent = chip.textContent;
+      ghost.style.left = `${x}px`;
+      ghost.style.top = `${y}px`;
+      document.body.appendChild(ghost);
+      return ghost;
+    }
+
+    function clearHoverTargets() {
+      document.querySelectorAll(".drag-over").forEach((el) => el.classList.remove("drag-over"));
+    }
+
+    function findDropTarget(clientX, clientY, ghost) {
+      if (ghost) ghost.style.display = "none";
+      const el = document.elementFromPoint(clientX, clientY);
+      if (ghost) ghost.style.display = "";
+      if (!el) return null;
+      return el.closest(".drop-slot, .bank");
+    }
+
+    function activateDrag(state) {
+      if (state.active) return;
+      state.active = true;
+      state.chip.classList.remove("armed");
+      state.chip.classList.add("dragging");
+      state.ghost = createGhost(state.chip, state.lastX, state.lastY);
+    }
+
+    function attachPointerDrag(chip) {
+      chip.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0 && e.pointerType === "mouse") return;
+        e.preventDefault();
+
+        const state = {
+          pointerId: e.pointerId,
+          chip,
+          originParent: chip.parentElement,
+          startX: e.clientX,
+          startY: e.clientY,
+          lastX: e.clientX,
+          lastY: e.clientY,
+          active: false,
+          ghost: null,
+          timer: null
+        };
+
+        chip.classList.add("armed");
+        state.timer = setTimeout(() => activateDrag(state), DRAG_DELAY_MS);
+        dragState = state;
+      });
+    }
+
+    window.addEventListener("pointermove", (e) => {
+      if (!dragState || e.pointerId !== dragState.pointerId) return;
+      dragState.lastX = e.clientX;
+      dragState.lastY = e.clientY;
+
+      const dist = Math.hypot(e.clientX - dragState.startX, e.clientY - dragState.startY);
+      if (!dragState.active && dist >= MOVE_THRESHOLD_PX) {
+        clearTimeout(dragState.timer);
+        activateDrag(dragState);
+      }
+
+      if (!dragState.active) return;
+
+      dragState.ghost.style.left = `${e.clientX}px`;
+      dragState.ghost.style.top = `${e.clientY}px`;
+
+      clearHoverTargets();
+      const target = findDropTarget(e.clientX, e.clientY, dragState.ghost);
+      if (target) target.classList.add("drag-over");
+    });
+
+    function finishPointerDrag(e) {
+      if (!dragState || e.pointerId !== dragState.pointerId) return;
+      const state = dragState;
+      dragState = null;
+
+      clearTimeout(state.timer);
+      clearHoverTargets();
+      state.chip.classList.remove("armed", "dragging");
+
+      if (state.ghost) state.ghost.remove();
+      if (!state.active) return;
+
+      const target = findDropTarget(e.clientX, e.clientY, null);
+      if (!target) return;
+
+      if (target.classList.contains("bank")) {
+        target.appendChild(state.chip);
+      } else if (target.classList.contains("drop-slot")) {
+        const existingChip = target.querySelector(".meaning-chip");
+        if (existingChip && existingChip !== state.chip) {
+          if (state.originParent && state.originParent.classList.contains("drop-slot")) {
+            state.originParent.appendChild(existingChip);
+          } else {
+            meaningBank.appendChild(existingChip);
+          }
+        }
+        target.textContent = "";
+        target.appendChild(state.chip);
+      }
+
+      refreshSlotsAndEvaluate();
+    }
+
+    window.addEventListener("pointerup", finishPointerDrag);
+    window.addEventListener("pointercancel", finishPointerDrag);
+
+    function scrollToNextButton() {
+      requestAnimationFrame(() => {
+        nextActionBtn.classList.add("pulse");
+        actionsBar.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    }
+
+    function refreshSlotsAndEvaluate() {
+      const slots = [...document.querySelectorAll(".drop-slot")];
+      let filledCount = 0;
+
+      slots.forEach((slot) => {
+        slot.classList.remove("filled", "correct", "wrong");
+        const chip = slot.querySelector(".meaning-chip");
+        if (chip) {
+          filledCount++;
+          slot.classList.add("filled");
+        } else {
+          slot.textContent = "Drop arti";
+        }
+      });
+
+      if (filledCount < slots.length) {
+        feedbackBox.className = "feedback";
+        nextActionBtn.classList.remove("pulse");
+        return;
+      }
+
+      let wrongCount = 0;
+      slots.forEach((slot) => {
+        const chip = slot.querySelector(".meaning-chip");
+        if (chip && chip.dataset.meaning === slot.dataset.expected) {
+          slot.classList.add("correct");
+        } else {
+          slot.classList.add("wrong");
+          wrongCount++;
+        }
+      });
+
+      const verse = VERSES[currentIndex];
+      feedbackBox.classList.add("show");
+      fullArabic.textContent = verse.fullArabic;
+      fullTranslation.textContent = verse.translation;
+
+      if (wrongCount === 0) {
+        feedbackBox.classList.remove("err");
+        feedbackBox.classList.add("ok");
+        feedbackTitle.textContent = "✓ Susunan benar";
+      } else {
+        feedbackBox.classList.remove("ok");
+        feedbackBox.classList.add("err");
+        feedbackTitle.textContent = `✕ Ada ${wrongCount} arti yang salah (ditandai merah)`;
+      }
+
+      scrollToNextButton();
+    }
+
+    document.getElementById("retryBtn").addEventListener("click", () => {
+      const slots = [...document.querySelectorAll(".drop-slot")];
+      const wrongSlots = slots.filter((s) => s.classList.contains("wrong"));
+
+      if (wrongSlots.length > 0) {
+        wrongSlots.forEach((slot) => {
+          const chip = slot.querySelector(".meaning-chip");
+          if (chip) meaningBank.appendChild(chip);
+        });
+        refreshSlotsAndEvaluate();
+      } else {
+        renderVerse(currentIndex);
+      }
+    });
+
+    document.getElementById("nextBtn").addEventListener("click", () => renderVerse(currentIndex + 1));
+    document.getElementById("prevBtn").addEventListener("click", () => renderVerse(currentIndex - 1));
+    nextActionBtn.addEventListener("click", () => {
+      if (currentIndex === VERSES.length - 1) {
+        renderVerse(0);
+      } else {
+        renderVerse(currentIndex + 1);
+      }
+    });
+
+    renderVerse(0);
+  </script>
+</body>
+</html>
